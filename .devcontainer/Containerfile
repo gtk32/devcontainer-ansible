@@ -1,0 +1,27 @@
+FROM fedora:43
+
+# Install the essentials
+RUN dnf -y update && dnf -y install \
+    neovim \
+    ripgrep \
+    fzf \
+    fd-find \
+    ansible \
+    python3-ansible-lint \
+    git \
+    wget \
+    && dnf clean all
+
+# Create a user to match your host UID for Podman compatibility
+ARG USERNAME=geert
+RUN useradd -m $USERNAME \
+    && echo "$USERNAME ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/$USERNAME \
+    && chmod 0440 /etc/sudoers.d/$USERNAME
+
+# Importing dotfiles
+COPY --chown=$USERNAME:$USERNAME .bashrc /home/$USERNAME/.bashrc
+RUN git clone  https://github.com/gtk32/dotfiles.git /tmp/dotfiles \
+    && mkdir -p /home/$USERNAME/.config \
+    && cp -r /tmp/dotfiles/nvim/.config/nvim /home/$USERNAME/.config/nvim \
+    && chown -R $USERNAME:$USERNAME /home/$USERNAME/.config \
+    && rm -rf /tmp/dotfiles

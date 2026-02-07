@@ -1,0 +1,28 @@
+{
+    "name": "Ansible DevOps Workspace",
+    "build": {
+        "dockerfile": "Containerfile",
+        "args": { "USERNAME": "geert" }
+    },
+    "features": {
+        "ghcr.io/thediveo/devcontainer-features/lazygit:0": {
+            "version": "latest"
+        }
+    },
+
+    "remoteUser": "geert",
+    "workspaceFolder": "/workspaces/Ansible",
+    "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/Ansible,type=bind,Z,U",
+    "runArgs": [
+        "--userns=keep-id"
+    ],
+
+    "containerEnv": {
+        "ANSIBLE_FORCE_COLOR": "True",
+        "PY_COLORS": "1",
+        "TERM": "xterm-256color"
+    },
+
+    // This runs once after the container is created
+    "postCreateCommand": "nvim --headless +Lazy! sync +qa",
+}
